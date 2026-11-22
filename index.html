@@ -219,6 +219,37 @@ tbody tr:hover { background: var(--card-hover); }
 .chip.off { background: rgba(255, 255, 255, 0.06); color: var(--text-2); }
 .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
 
+/* =====================================================================
+   ADMIN EKRANI (ayrı pəncərə: ?admin=1) — proyektorda görünmür
+   ===================================================================== */
+#adminApp { display: none; }
+body.admin-view { overflow: auto; }
+body.admin-view #app, body.admin-view .winner, body.admin-view .modal, body.admin-view #toasts { display: none !important; }
+body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; margin: 0 auto; padding: 16px; gap: 14px; align-content: start; }
+.a-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.a-title { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: 0.04em; }
+.a-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.a-chip { padding: 6px 14px; border-radius: 100px; background: rgba(245, 183, 43, 0.10); border: 1px solid rgba(245, 183, 43, 0.45); font-size: 13px; font-weight: 500; }
+.a-warn { padding: 10px 14px; border-radius: 12px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: #FF8CA1; font-size: 14px; }
+.a-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.a-card.main { border: 2px solid rgba(245, 183, 43, 0.6); box-shadow: 0 0 40px rgba(245, 183, 43, 0.12); }
+.a-card img { width: 200px; height: 140px; object-fit: contain; background: #040a26; border-radius: 10px; display: block; }
+.a-card.next img { width: 120px; height: 84px; }
+.a-card img.empty { visibility: hidden; }
+.a-lab { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-2); margin-bottom: 6px; }
+.a-ans { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 7vw, 72px); line-height: 1.1; color: var(--gold-2); overflow-wrap: anywhere; }
+.a-card.next .a-ans { font-size: clamp(20px, 3.4vw, 34px); color: #fff; }
+.a-players { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.a-p { text-align: center; padding: 12px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); opacity: 0.7; }
+.a-p.active { border-color: var(--gold); opacity: 1; box-shadow: 0 0 30px rgba(245, 183, 43, 0.18); }
+.a-p.low .a-t { color: var(--rose); }
+.a-n { font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-t { font-family: var(--font-display); font-weight: 800; font-size: clamp(32px, 6vw, 56px); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.a-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.a-btns .btn { height: 64px; font-size: 18px; border-radius: 16px; min-width: 0; }
+.a-hint { color: var(--muted); font-size: 12px; text-align: center; }
+@media (max-width: 600px) { .a-card { grid-template-columns: 1fr; } .a-card img, .a-card.next img { width: 100%; height: 120px; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   #app { padding: 10px 12px 12px; gap: 10px; }
@@ -257,6 +288,7 @@ tbody tr:hover { background: var(--card-hover); }
     <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
     <symbol id="i-vol" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   </defs>
 </svg>
 
@@ -288,6 +320,7 @@ tbody tr:hover { background: var(--card-hover); }
         <svg><use href="#i-check"/></svg> NEXT <kbd>N / →</kbd>
       </button>
       <span class="dock-sep"></span>
+      <button class="btn" id="btnAdminWin" aria-label="Admin ekranını ayrı pəncərədə aç (cavablar yalnız orada görünür)" title="Admin ekranı (cavablar yalnız orada görünür)"><svg><use href="#i-eye"/></svg> Admin ekranı <kbd>A</kbd></button>
       <button class="btn icon" id="btnMute" aria-label="Səsi aç/bağla (M)" title="Səs (M)"><svg id="icVol"><use href="#i-vol"/></svg><svg id="icMute" hidden><use href="#i-mute"/></svg></button>
       <button class="btn icon" id="btnReset" aria-label="Oyunu sıfırla" title="Oyunu sıfırla"><svg><use href="#i-reset"/></svg></button>
       <button class="btn icon" id="btnManage" aria-label="Sual və parametr idarəetməsi" title="Sual və parametr idarəetməsi"><svg><use href="#i-sliders"/></svg></button>
@@ -355,6 +388,43 @@ tbody tr:hover { background: var(--card-hover); }
       <div class="bar"><i id="bar1"></i></div>
     </section>
   </footer>
+</div>
+
+<!-- ADMIN EKRANI (yalnız ?admin=1 pəncərəsində göstərilir) -->
+<div id="adminApp">
+  <div class="a-top">
+    <span class="a-title">DUELLEKT · ADMİN EKRANI</span>
+    <div class="a-chips"><span class="a-chip" id="aStatus">—</span><span class="a-chip" id="aPos">—</span></div>
+  </div>
+  <div class="a-warn" id="aConn">Əsas pəncərə ilə əlaqə yoxdur. Əsas pəncərənin açıq olduğunu yoxlayın (eyni brauzer, eyni sayt).</div>
+
+  <section class="a-card main">
+    <img id="aImg" class="empty" alt="" referrerpolicy="no-referrer">
+    <div>
+      <div class="a-lab" id="aLabel">Düzgün cavab</div>
+      <div class="a-ans" id="aAnswer">—</div>
+    </div>
+  </section>
+
+  <section class="a-card next">
+    <img id="aNextImg" class="empty" alt="" referrerpolicy="no-referrer">
+    <div>
+      <div class="a-lab">Növbəti sual</div>
+      <div class="a-ans" id="aNextAnswer">—</div>
+    </div>
+  </section>
+
+  <div class="a-players">
+    <div class="a-p" id="aP0"><div class="a-n" id="aName0">Oyunçu 1</div><div class="a-t" id="aTime0">—</div></div>
+    <div class="a-p" id="aP1"><div class="a-n" id="aName1">Oyunçu 2</div><div class="a-t" id="aTime1">—</div></div>
+  </div>
+
+  <div class="a-btns">
+    <button class="btn btn-primary" id="aStart" disabled>Başla</button>
+    <button class="btn btn-action btn-pass" id="aPass" disabled>PASS</button>
+    <button class="btn btn-action btn-next" id="aNext" disabled>NEXT</button>
+  </div>
+  <div class="a-hint">Qısayollar: N / → = Next · P / ↑ / ↓ = Pass · S / Space = Başla / Pauza</div>
 </div>
 
 <div class="winner" id="ovWinner" role="alertdialog" aria-labelledby="winnerName">
@@ -458,6 +528,13 @@ tbody tr:hover { background: var(--card-hover); }
   const COUNT_MS = 3000;
   const NEXT_DELAY_MS = 1000;
   const ANSWER_SHOW_MS = 1000;
+
+  /* Admin ekranı rejimi: səhifə ?admin=1 ilə açılıbsa oyun işləmir, yalnız idarə paneli göstərilir */
+  const ADMIN = /[?&]admin=1(&|$)/.test(location.search);
+  let chan = null;
+  try { if (window.BroadcastChannel) chan = new BroadcastChannel('duellekt-admin'); } catch (e) { chan = null; }
+  let lastAdminSeen = 0;
+  let lastSend = 0;
 
   function restartAnim(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
 
@@ -758,6 +835,7 @@ tbody tr:hover { background: var(--card-hover); }
     settings: Object.assign({}, DEFAULTS),
     questions: [],
     order: [],
+    nextOrder: null,
     pos: 0,
     turn: 0,
     times: [60000, 60000],
@@ -879,6 +957,7 @@ tbody tr:hover { background: var(--card-hover); }
     if (failed) toast(failed + ' şəkil yüklənmədi və oyundan çıxarıldı.', 'warn');
     $('readyInfo').textContent = valid + ' sual hazırdır · hər iştirakçıya ' + S.settings.vaxt + ' san · Pass cəriməsi ' + S.settings.pass + ' san';
     resetRound();
+    buildOrder(); /* sıra əvvəlcədən hazırlanır ki, admin ekranı birinci və növbəti cavabı görsün */
     setStatus('ready');
   }
 
@@ -946,20 +1025,89 @@ tbody tr:hover { background: var(--card-hover); }
   }
   function currentQuestion() { return S.questions[S.order[S.pos]]; }
 
-  function buildOrder(avoidFirst) {
+  function makeOrder(avoidFirst) {
     const ids = [];
     S.questions.forEach(function (q, i) { if (!q.failed) ids.push(i); });
     if (S.settings.qarisdir) shuffleInPlace(ids);
     if (avoidFirst !== undefined && ids.length > 1 && ids[0] === avoidFirst) {
       const t = ids[0]; ids[0] = ids[1]; ids[1] = t;
     }
-    S.order = ids;
+    return ids;
+  }
+
+  function buildOrder(avoidFirst) {
+    S.order = makeOrder(avoidFirst);
     S.pos = 0;
+    S.nextOrder = null;
   }
 
   function advance() {
     S.pos++;
-    if (S.pos >= S.order.length) buildOrder(S.order[S.order.length - 1]);
+    if (S.pos >= S.order.length) {
+      if (S.nextOrder) { S.order = S.nextOrder; S.pos = 0; S.nextOrder = null; }
+      else buildOrder(S.order[S.order.length - 1]);
+    }
+  }
+
+  /* Növbəti sualın indeksi (admin ekranı üçün). Dövr bitibsə, yeni sıra əvvəlcədən qurulur. */
+  function peekNextIdx() {
+    if (!S.order.length) return null;
+    if (S.pos + 1 < S.order.length) return S.order[S.pos + 1];
+    if (!S.nextOrder) S.nextOrder = makeOrder(S.order[S.order.length - 1]);
+    return S.nextOrder[0];
+  }
+
+  /* ---------- Admin ekranı ilə əlaqə (əsas pəncərə tərəfi) ---------- */
+  function qInfo(i) {
+    const q = (i === null || i === undefined) ? null : S.questions[i];
+    return q ? { url: q.url, answer: q.answer } : null;
+  }
+
+  function adminAlive() { return Date.now() - lastAdminSeen < 3500; }
+
+  function pushState() {
+    if (!chan) return;
+    const has = S.status !== 'loading' && S.order.length > 0;
+    try {
+      chan.postMessage({
+        t: 'state',
+        status: S.status,
+        prev: S.prevStatus,
+        turn: S.turn,
+        times: [Math.max(0, S.times[0]), Math.max(0, S.times[1])],
+        total: S.total,
+        names: [S.settings.ad1, S.settings.ad2],
+        cur: has ? qInfo(S.order[S.pos]) : null,
+        next: has ? qInfo(peekNextIdx()) : null,
+        pos: S.pos,
+        len: S.order.length
+      });
+    } catch (e) {}
+  }
+
+  function initMainChannel() {
+    if (!chan) return;
+    chan.onmessage = function (e) {
+      const m = e.data || {};
+      if (m.t === 'ping' || m.t === 'hello') {
+        lastAdminSeen = Date.now();
+        if (m.t === 'hello') pushState();
+      } else if (m.t === 'cmd') {
+        lastAdminSeen = Date.now();
+        if (m.c === 'next') doNext();
+        else if (m.c === 'pass') doPass();
+        else if (m.c === 'toggle') toggleStart();
+      }
+    };
+  }
+
+  function openAdminWindow() {
+    if (!chan) { toast('Bu brauzer pəncərələr arası əlaqəni dəstəkləmir (BroadcastChannel).', 'err'); return; }
+    Sfx.unlock(); /* səs üçün istifadəçi jesti */
+    const url = location.href.split('#')[0].split('?')[0] + '?admin=1';
+    const w = window.open(url, 'duellektAdmin', 'width=960,height=860');
+    if (!w) toast('Pəncərə bloklandı. Brauzerdə bu sayt üçün pop-up icazəsini verin.', 'warn');
+    else toast('Admin ekranı açıldı. Onu öz kompüter ekranına çəkin, proyektorda yalnız bu pəncərə qalsın.', 'ok');
   }
 
   /* ---------- Status idarəsi ---------- */
@@ -989,13 +1137,14 @@ tbody tr:hover { background: var(--card-hover); }
     else Sfx.musicStop(0.1);
 
     renderClocks();
+    if (adminAlive()) pushState();
   }
 
   /* ---------- Oyun hərəkətləri ---------- */
   function startGame() {
     if (S.status !== 'ready') return;
     resetRound();
-    buildOrder();
+    if (!S.order.length) buildOrder();
     Sfx.unlock();
     S.countLeft = COUNT_MS;
     S.countShown = 0;
@@ -1036,6 +1185,7 @@ tbody tr:hover { background: var(--card-hover); }
     S.answerLeft = ANSWER_SHOW_MS;
     Sfx.pass();
     hideQuestion();
+    advance(); /* sıra dərhal irəliləyir: admin ekranı cərimə zamanı artıq ekrana çıxacaq sualı göstərir */
     S.penaltyLeft = S.settings.pass * 1000;
     if (S.penaltyLeft <= 0) { endPenalty(); return; }
     $('penaltyNum').textContent = String(S.settings.pass);
@@ -1043,7 +1193,6 @@ tbody tr:hover { background: var(--card-hover); }
   }
 
   function endPenalty() {
-    advance();
     clearAnswer();
     showQuestion();
     S.penaltyLeft = 0;
@@ -1068,6 +1217,8 @@ tbody tr:hover { background: var(--card-hover); }
   function tick(ts) {
     const dt = Math.min(Math.max(ts - S.lastTs, 0), 250);
     S.lastTs = ts;
+
+    if (ts - lastSend > 100) { lastSend = ts; if (adminAlive()) pushState(); }
 
     if (S.status === 'countdown') {
       S.countLeft -= dt;
@@ -1242,6 +1393,7 @@ tbody tr:hover { background: var(--card-hover); }
     $('btnAgain').addEventListener('click', resetGame);
     $('btnRetry').addEventListener('click', loadGame);
     $('btnManage').addEventListener('click', openManager);
+    $('btnAdminWin').addEventListener('click', openAdminWindow);
     $('mClose').addEventListener('click', closeManager);
     $('btnFull').addEventListener('click', function () {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -1291,7 +1443,7 @@ tbody tr:hover { background: var(--card-hover); }
       }).catch(function (err) { $('sErr').textContent = err.message; });
     });
 
-    // Qısayollar: S və ya Space = başla/pauza, N / → = Next, P / ↑ / ↓ = Pass, H = paneli gizlət, M = səs
+    // Qısayollar: S və ya Space = başla/pauza, N / → = Next, P / ↑ / ↓ = Pass, H = paneli gizlət, M = səs, A = admin ekranı
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (modalOpen()) { if (e.key === 'Escape') closeManager(); return; }
@@ -1304,15 +1456,96 @@ tbody tr:hover { background: var(--card-hover); }
       else if (k === 's' || e.code === 'Space' || e.key === ' ') { e.preventDefault(); if (!e.repeat) toggleStart(); }
       else if (k === 'h') { document.body.classList.toggle('admin-hidden'); }
       else if (k === 'm') { toggleMute(); }
+      else if (k === 'a') { openAdminWindow(); }
     });
 
+    /* Admin ekranı açıqdırsa, əsas pəncərə arxa planda qalsa belə oyun pauza olunmur */
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) pauseGame();
+      if (document.hidden && !adminAlive()) pauseGame();
     });
   }
 
+  /* ---------- Admin ekranı (ayrı pəncərə tərəfi) ---------- */
+  function initAdminView() {
+    document.body.classList.add('admin-view');
+    document.title = 'Duellekt — Admin ekranı';
+
+    const STATUS = { loading: 'Yüklənir', ready: 'Hazırdır', countdown: 'Geri sayım', running: 'Oyun gedir', penalty: 'Pass cəriməsi', feedback: 'Növbə keçir', paused: 'Pauza', finished: 'Bitdi' };
+    let last = null, seen = 0;
+    const urls = { aImg: '', aNextImg: '' };
+
+    function send(c) { if (chan) chan.postMessage({ t: 'cmd', c: c }); }
+    function fmt(ms) { return (Math.ceil(Math.max(0, ms) / 100) / 10).toFixed(1); }
+
+    function setImg(id, info) {
+      const el = $(id), u = info ? info.url : '';
+      if (urls[id] !== u) { urls[id] = u; if (u) el.src = u; else el.removeAttribute('src'); }
+      el.classList.toggle('empty', !u);
+    }
+
+    function render(m) {
+      const st = m.status;
+      $('aStatus').textContent = STATUS[st] || st;
+      $('aPos').textContent = m.len ? ('Sual ' + (m.pos + 1) + ' / ' + m.len) : 'Sual —';
+      const onScreen = st === 'running' || (st === 'paused' && m.prev === 'running');
+      $('aLabel').textContent = onScreen ? 'Ekrandakı sual · düzgün cavab' : 'Ekrana çıxacaq sual · düzgün cavab';
+      $('aAnswer').textContent = m.cur ? m.cur.answer : '—';
+      $('aNextAnswer').textContent = m.next ? m.next.answer : '—';
+      setImg('aImg', m.cur);
+      setImg('aNextImg', m.next);
+      for (let p = 0; p < 2; p++) {
+        $('aName' + p).textContent = m.names[p];
+        $('aTime' + p).textContent = fmt(m.times[p]);
+        const box = $('aP' + p);
+        box.classList.toggle('low', m.times[p] <= LOW_MS);
+        box.classList.toggle('active', (st === 'running' || st === 'penalty' || st === 'feedback' || st === 'paused') && m.turn === p);
+      }
+      const running = st === 'running' || st === 'penalty' || st === 'feedback';
+      $('aStart').textContent = st === 'ready' ? 'Başla' : running ? 'Pauza' : 'Davam et';
+      $('aStart').disabled = !(st === 'ready' || running || st === 'paused');
+      $('aNext').disabled = st !== 'running';
+      $('aPass').disabled = st !== 'running';
+    }
+
+    function bindBtn(id, cmd) {
+      $(id).addEventListener('click', function () { send(cmd); this.blur(); });
+    }
+    bindBtn('aStart', 'toggle'); bindBtn('aPass', 'pass'); bindBtn('aNext', 'next');
+
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === 'n' || e.key === 'ArrowRight') { e.preventDefault(); send('next'); }
+      else if (k === 'p' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); send('pass'); }
+      else if (k === 's' || e.code === 'Space' || e.key === ' ') { e.preventDefault(); send('toggle'); }
+    });
+
+    if (!chan) {
+      $('aConn').textContent = 'Bu brauzer pəncərələr arası əlaqəni dəstəkləmir. Chrome və ya Edge istifadə edin.';
+      return;
+    }
+    chan.onmessage = function (e) {
+      const m = e.data;
+      if (m && m.t === 'state') {
+        last = m; seen = Date.now();
+        $('aConn').hidden = true;
+        render(m);
+      }
+    };
+    chan.postMessage({ t: 'hello' });
+    setInterval(function () {
+      chan.postMessage({ t: 'ping' });
+      if (Date.now() - seen > 2500) {
+        $('aConn').hidden = false;
+        if (!last) chan.postMessage({ t: 'hello' });
+      }
+    }, 1000);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    if (ADMIN) { initAdminView(); return; }
     bind();
+    initMainChannel();
     S.lastTs = performance.now();
     requestAnimationFrame(tick);
     loadGame();
