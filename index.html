@@ -91,6 +91,47 @@ kbd { font-family: var(--font-body); font-size: 11px; padding: 2px 6px; border-r
 body.admin-hidden .dock { display: none; }
 body.admin-hidden .dock-reveal { display: inline-flex; }
 
+/* ---------- Gizli Cavab (Admin Spoiler) ---------- */
+.admin-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px dashed rgba(16, 185, 129, 0.35);
+  user-select: none;
+}
+.hint-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--emerald);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hint-spoiler {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+  font-size: 15px;
+  filter: blur(6px);
+  opacity: 0.75;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+  cursor: pointer;
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hint-spoiler:hover,
+.hint-spoiler:active {
+  filter: blur(0);
+  opacity: 1;
+  text-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+}
+
 /* ---------- Stage (şəkillər) ---------- */
 .stage { position: relative; min-height: 0; border-radius: 20px; overflow: hidden; background: #040a26; border: 2px solid rgba(90, 130, 255, 0.45); box-shadow: 0 0 50px rgba(61, 107, 255, 0.22); }
 .stage img.q { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
@@ -233,6 +274,7 @@ tbody tr:hover { background: var(--card-hover); }
   .topic-pill { max-width: 60vw; }
   .dock { width: 100%; justify-content: space-between; }
   .btn-action { flex: 1 1 120px; }
+  .hint-spoiler { max-width: 130px; }
 }
 @media (max-width: 480px) {
   .brand-title { display: none; }
@@ -280,6 +322,11 @@ tbody tr:hover { background: var(--card-hover); }
         <svg id="icPause" hidden><use href="#i-pause"/></svg>
         <span id="btnStartLabel">Başla</span> <kbd>S / Space</kbd>
       </button>
+      <span class="dock-sep"></span>
+      <div class="admin-hint" title="Cavabı görmək üçün siçanı üzərinə gətirin">
+        <span class="hint-label">Gizli cavab:</span>
+        <span class="hint-spoiler" id="adminHintText">***</span>
+      </div>
       <span class="dock-sep"></span>
       <button class="btn btn-action btn-pass" id="btnPass" disabled aria-label="Pass — cavab qırmızı göstərilir, növbəti sual gecikmə ilə gəlir (P, ↑ və ya ↓)">
         <svg><use href="#i-arrow"/></svg> PASS <kbd>P / ↑ ↓</kbd>
@@ -882,6 +929,17 @@ tbody tr:hover { background: var(--card-hover); }
     setStatus('ready');
   }
 
+  /* ---------- İdarəçi üçün gizli cavab ---------- */
+  function updateAdminHint() {
+    const hintEl = $('adminHintText');
+    if (!hintEl) return;
+    if ((S.status === 'running' || S.status === 'penalty') && currentQuestion()) {
+      hintEl.textContent = currentQuestion().answer;
+    } else {
+      hintEl.textContent = '***';
+    }
+  }
+
   /* ---------- Parametrlər və render ---------- */
   function applySettings() {
     S.total = S.settings.vaxt * 1000;
@@ -940,9 +998,11 @@ tbody tr:hover { background: var(--card-hover); }
       img.classList.toggle('active', on);
       img.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
+    updateAdminHint();
   }
   function hideQuestion() {
     imgs.forEach(function (img) { img.classList.remove('active'); img.setAttribute('aria-hidden', 'true'); });
+    updateAdminHint();
   }
   function currentQuestion() { return S.questions[S.order[S.pos]]; }
 
@@ -989,6 +1049,7 @@ tbody tr:hover { background: var(--card-hover); }
     else Sfx.musicStop(0.1);
 
     renderClocks();
+    updateAdminHint();
   }
 
   /* ---------- Oyun hərəkətləri ---------- */
