@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Duellekt</title>
+<title>The Floor+</title>
 <link rel="icon" type="image/jpeg" href="https://docs.google.com/drawings/d/e/2PACX-1vQbzxPda05zw-xlcupsexZXTdDejHMneiSYpebnPi4kDrTlAGoWDvzmG54n2X7AAZuNllQMYRsKgCjV/pub?w=960&h=720">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   DUELLEKT — TV Şou Dizaynı (Royal Mavi + Qızılı)
+   THE FLOOR+ — TV Şou Dizaynı (Royal Mavi + Qızılı)
    ===================================================================== */
 :root {
   --bg: #01030c;
@@ -108,7 +108,7 @@ body.admin-hidden .dock-reveal { display: inline-flex; }
 .penalty-num { font-family: var(--font-display); font-weight: 800; font-size: clamp(80px, 16vw, 180px); line-height: 1; color: var(--rose); text-shadow: 0 0 40px rgba(244, 63, 94, 0.35); font-variant-numeric: tabular-nums; }
 
 /* =====================================================================
-   Scoreboard — Duellekt lövhəsi
+   Scoreboard — The Floor+ lövhəsi
    ===================================================================== */
 .scoreboard {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto;
@@ -310,9 +310,9 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">
-        <img src="https://docs.google.com/drawings/d/e/2PACX-1vQbzxPda05zw-xlcupsexZXTdDejHMneiSYpebnPi4kDrTlAGoWDvzmG54n2X7AAZuNllQMYRsKgCjV/pub?w=960&h=720" alt="Duellekt">
+        <img src="https://docs.google.com/drawings/d/e/2PACX-1vQbzxPda05zw-xlcupsexZXTdDejHMneiSYpebnPi4kDrTlAGoWDvzmG54n2X7AAZuNllQMYRsKgCjV/pub?w=960&h=720" alt="The Floor+">
       </div>
-      <span class="brand-title">DUELLEKT</span>
+      <span class="brand-title">THE FLOOR+</span>
       <span class="topic-pill"><span class="dot"></span><span id="topicText">Yüklənir…</span></span>
     </div>
 
@@ -407,7 +407,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
 <!-- ADMIN EKRANI (yalnız ?admin=1 pəncərəsində göstərilir) -->
 <div id="adminApp">
   <div class="a-top">
-    <span class="a-title">DUELLEKT · ADMİN EKRANI</span>
+    <span class="a-title">THE FLOOR+ · ADMİN EKRANI</span>
     <div class="a-chips"><span class="a-chip" id="aStatus">—</span><span class="a-chip" id="aPos">—</span></div>
   </div>
   <div class="a-warn" id="aConn">Əsas pəncərə ilə əlaqə yoxdur. Əsas pəncərənin açıq olduğunu yoxlayın (eyni brauzer, eyni sayt).</div>
@@ -553,7 +553,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
   'use strict';
 
   const $ = function (id) { return document.getElementById(id); };
-  const DEFAULTS = { ad1: 'Oyunçu 1', ad2: 'Oyunçu 2', movzu: 'Duellekt', vaxt: 60, pass: 5, qarisdir: true };
+  const DEFAULTS = { ad1: 'Oyunçu 1', ad2: 'Oyunçu 2', movzu: 'The Floor+', vaxt: 60, pass: 5, qarisdir: true };
   const LOW_MS = 10000;
   const COUNT_MS = 3000;
   const NEXT_DELAY_MS = 1000;
@@ -564,7 +564,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
   /* Admin ekranı rejimi: səhifə ?admin=1 ilə açılıbsa oyun işləmir, yalnız idarə paneli göstərilir */
   const ADMIN = /[?&]admin=1(&|$)/.test(location.search);
   let chan = null;
-  try { if (window.BroadcastChannel) chan = new BroadcastChannel('duellekt-admin'); } catch (e) { chan = null; }
+  try { if (window.BroadcastChannel) chan = new BroadcastChannel('thefloor-admin'); } catch (e) { chan = null; }
   let lastAdminSeen = 0;
   let lastSend = 0;
 
@@ -926,7 +926,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     $('name0').textContent = S.settings.ad1;
     $('name1').textContent = S.settings.ad2;
     $('topicText').textContent = S.settings.movzu;
-    document.title = 'Duellekt — ' + S.settings.movzu;
+    document.title = 'The Floor+ — ' + S.settings.movzu;
     S.times = [S.total, S.total];
     S.turn = 0;
     clockCache[0] = clockCache[1] = '';
@@ -1084,7 +1084,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     if (!chan) { toast('Bu brauzer pəncərələr arası əlaqəni dəstəkləmir (BroadcastChannel).', 'err'); return; }
     Sfx.unlock(); /* səs üçün istifadəçi jesti */
     const url = location.href.split('#')[0].split('?')[0] + '?admin=1';
-    const w = window.open(url, 'duellektAdmin', 'width=960,height=860');
+    const w = window.open(url, 'thefloorAdmin', 'width=960,height=860');
     if (!w) toast('Pəncərə bloklandı. Brauzerdə bu sayt üçün pop-up icazəsini verin.', 'warn');
     else toast('Admin ekranı açıldı. Onu öz kompüter ekranına çəkin, proyektorda yalnız bu pəncərə qalsın.', 'ok');
   }
@@ -1401,6 +1401,19 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     $('btnDockHide').addEventListener('click', function () { document.body.classList.add('admin-hidden'); });
     $('btnDockShow').addEventListener('click', function () { document.body.classList.remove('admin-hidden'); });
 
+    /* Tam ekrana keçəndə admin lenti avtomatik yığılır; tam ekrandan çıxanda (Esc daxil) əvvəlki vəziyyətinə qayıdır */
+    let dockAutoHidden = false;
+    document.addEventListener('fullscreenchange', function () {
+      const cl = document.body.classList;
+      if (document.fullscreenElement) {
+        if (!cl.contains('admin-hidden')) { cl.add('admin-hidden'); dockAutoHidden = true; }
+      } else if (dockAutoHidden) {
+        cl.remove('admin-hidden');
+        dockAutoHidden = false;
+      }
+    });
+    $('btnDockShow').addEventListener('click', function () { dockAutoHidden = false; });
+
     $('btnMute').addEventListener('click', toggleMute);
     syncMute();
 
@@ -1486,7 +1499,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
   /* ---------- Admin ekranı (ayrı pəncərə tərəfi) ---------- */
   function initAdminView() {
     document.body.classList.add('admin-view');
-    document.title = 'Duellekt — Admin ekranı';
+    document.title = 'The Floor+ — Admin ekranı';
 
     const STATUS = { loading: 'Yüklənir', ready: 'Hazırdır', countdown: 'Geri sayım', running: 'Oyun gedir', penalty: 'Pass cəriməsi', feedback: 'Növbə keçir', paused: 'Pauza', finished: 'Bitdi' };
     let last = null, seen = 0;
