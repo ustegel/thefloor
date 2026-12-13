@@ -218,6 +218,9 @@ tbody tr:hover { background: var(--card-hover); }
 .chip.on { background: rgba(16, 185, 129, 0.14); color: var(--emerald); }
 .chip.off { background: rgba(255, 255, 255, 0.06); color: var(--text-2); }
 .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+.status-text { color: var(--gold-2); font-size: 14px; font-weight: 500; min-height: 20px; margin: 0; }
+.status-text.busy::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid rgba(255, 215, 106, 0.35); border-top-color: var(--gold-2); border-radius: 50%; animation: dspin 0.8s linear infinite; }
+@keyframes dspin { to { transform: rotate(360deg); } }
 
 /* =====================================================================
    ADMIN EKRANI (ayrı pəncərə: ?admin=1) — proyektorda görünmür
@@ -248,6 +251,17 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
 .a-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .a-btns .btn { height: 64px; font-size: 18px; border-radius: 16px; min-width: 0; }
 .a-hint { color: var(--muted); font-size: 12px; text-align: center; }
+.a-adj { display: grid; gap: 12px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.adj-step { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.adj-step b { width: 22px; height: 22px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; background: rgba(245, 183, 43, 0.16); border: 1px solid rgba(245, 183, 43, 0.5); color: var(--gold-2); }
+.adj-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.adj-seg button, .adj-chips button { height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: 500 14px var(--font-body); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adj-seg button:hover, .adj-chips button:hover { background: var(--card-hover); }
+.adj-seg button[aria-checked="true"] { background: rgba(245, 183, 43, 0.16); border-color: var(--gold); }
+.adj-seg button.minus[aria-checked="true"] { background: rgba(244, 63, 94, 0.16); border-color: var(--rose); }
+.adj-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 8px; }
+.adj-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.adj-chips button { height: 34px; padding: 0 14px; border-radius: 100px; }
 @media (max-width: 600px) { .a-card { grid-template-columns: 1fr; } .a-card img, .a-card.next img { width: 100%; height: 120px; } }
 
 /* ---------- Responsive ---------- */
@@ -424,6 +438,28 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     <button class="btn btn-action btn-pass" id="aPass" disabled>PASS</button>
     <button class="btn btn-action btn-next" id="aNext" disabled>NEXT</button>
   </div>
+  <section class="a-adj" id="aAdjust" aria-label="Saniyə düzəlişi">
+    <div class="a-lab" style="margin:0">Saniyə düzəlişi</div>
+    <div class="adj-step"><b>1</b> Oyunçunu seç</div>
+    <div class="adj-seg" role="radiogroup" aria-label="Oyunçu">
+      <button type="button" role="radio" aria-checked="false" id="adjP0">Oyunçu 1</button>
+      <button type="button" role="radio" aria-checked="false" id="adjP1">Oyunçu 2</button>
+    </div>
+    <div class="adj-step"><b>2</b> Əlavə olunacaq və ya silinəcək saniyəni seç</div>
+    <div class="adj-row">
+      <div class="adj-seg" role="radiogroup" aria-label="Əməliyyat">
+        <button type="button" role="radio" aria-checked="true" id="adjPlus">+ Əlavə et</button>
+        <button type="button" role="radio" aria-checked="false" id="adjMinus" class="minus">− Sil</button>
+      </div>
+      <input class="input" id="adjSec" type="number" min="1" max="60" step="1" value="5" inputmode="numeric" aria-label="Saniyə">
+    </div>
+    <div class="adj-chips" id="adjChips">
+      <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button>
+    </div>
+    <div class="adj-step"><b>3</b> Yadda saxla</div>
+    <button class="btn btn-primary" id="adjSave" type="button" disabled>Saxla</button>
+    <div class="a-hint" id="adjMsg" role="status" style="min-height:16px">Oyunçunu seçin.</div>
+  </section>
   <div class="a-hint">Qısayollar: N / → = Next · P / ↑ / ↓ = Pass · S / Space = Başla / Pauza</div>
 </div>
 
@@ -495,12 +531,13 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
           <div class="form-grid">
             <div class="field"><label for="sAd1">Ad 1 (sol)</label><input class="input" id="sAd1" maxlength="40" required></div>
             <div class="field"><label for="sAd2">Ad 2 (sağ)</label><input class="input" id="sAd2" maxlength="40" required></div>
-            <div class="field"><label for="sMovzu">Mövzu</label><input class="input" id="sMovzu" maxlength="80" required></div>
+            <div class="field"><label for="sMovzu">Mövzu</label><select class="input" id="sMovzu" required></select></div>
             <div class="field"><label for="sVaxt">Vaxt (saniyə)</label><input class="input" id="sVaxt" type="number" min="10" max="600" required></div>
             <div class="field"><label for="sPass">Pass cəriməsi (saniyə)</label><input class="input" id="sPass" type="number" min="0" max="30" required></div>
             <label class="check"><input type="checkbox" id="sShuffle"> Sualları qarışdır</label>
           </div>
-          <div class="row-actions"><button class="btn btn-primary" type="submit">Saxla</button></div>
+          <div class="row-actions"><button class="btn btn-primary" type="submit" id="sSave">Saxla</button></div>
+          <p class="status-text" id="sStatus" role="status" aria-live="polite"></p>
           <p class="err-text" id="sErr" role="alert"></p>
         </form>
       </div>
@@ -521,6 +558,8 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
   const COUNT_MS = 3000;
   const NEXT_DELAY_MS = 1000;
   const ANSWER_SHOW_MS = 1000;
+  const SYNC_DELAY_MS = 1000; /* Saxla-dan sonra Sheets formulalarının təzələnməsi üçün gözləmə */
+  const ADJ_STATUSES = ['countdown', 'running', 'penalty', 'feedback', 'paused'];
 
   /* Admin ekranı rejimi: səhifə ?admin=1 ilə açılıbsa oyun işləmir, yalnız idarə paneli göstərilir */
   const ADMIN = /[?&]admin=1(&|$)/.test(location.search);
@@ -763,6 +802,8 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     penaltyLeft: 0,
     lastTs: 0,
     adminPin: '',
+    topics: [],
+    saving: false,
     dirty: false,
     pausedByModal: false,
     countLeft: 0,
@@ -1015,8 +1056,28 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
         if (m.c === 'next') doNext();
         else if (m.c === 'pass') doPass();
         else if (m.c === 'toggle') toggleStart();
+        else if (m.c === 'adjust') applyAdjust(m.p, m.d);
       }
     };
+  }
+
+  /* Admin ekranından gələn saniyə düzəlişi: d > 0 əlavə, d < 0 silmə (saniyə ilə). Yuxarı hədd = oyunun başlanğıc vaxtı */
+  function applyAdjust(p, d) {
+    const reply = function (o) {
+      if (!chan) return;
+      try { chan.postMessage(Object.assign({ t: 'adjusted', p: p }, o)); } catch (e) {}
+    };
+    p = Number(p); d = Math.round(Number(d));
+    if (!(p === 0 || p === 1) || !isFinite(d) || d === 0 || Math.abs(d) > 600) { reply({ ok: false, reason: 'bad' }); return; }
+    if (ADJ_STATUSES.indexOf(S.status) === -1) { reply({ ok: false, reason: 'status' }); return; }
+    const before = S.times[p];
+    const after = d > 0
+      ? Math.min(Math.max(S.total, before), before + d * 1000)
+      : Math.max(Math.min(before, 1000), before + d * 1000); /* silmə ilə oyunçu birbaşa məğlub olmur: minimum 1 san */
+    S.times[p] = after;
+    renderClocks();
+    pushState();
+    reply({ ok: true, d: d, before: before, after: after });
   }
 
   function openAdminWindow() {
@@ -1208,7 +1269,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
       $('pinGate').hidden = true;
       $('mgr').hidden = false;
       renderQuestionTable(data.questions);
-      fillSettingsForm(data.settings);
+      fillSettingsForm(data.settings, data.topics || []);
     }).catch(function (err) {
       S.adminPin = '';
       $('pinGate').hidden = false;
@@ -1283,10 +1344,31 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
-  function fillSettingsForm(s) {
+  /* Mövzu dropdown-u: Settings!E2:E-dəki seçimlər; seçilmiş dəyər Settings!B4 (movzu) */
+  function fillTopicSelect(current, list) {
+    if (Array.isArray(list)) S.topics = list.slice();
+    const sel = $('sMovzu');
+    const opts = S.topics.slice();
+    if (current && opts.indexOf(current) === -1) opts.unshift(current);
+    sel.innerHTML = '';
+    opts.forEach(function (t) {
+      const o = document.createElement('option');
+      o.value = t; o.textContent = t;
+      sel.appendChild(o);
+    });
+    sel.value = current || '';
+  }
+
+  function setSettingsStatus(text, busy) {
+    const el = $('sStatus');
+    el.textContent = text || '';
+    el.classList.toggle('busy', !!(text && busy));
+  }
+
+  function fillSettingsForm(s, topics) {
     $('sAd1').value = s.ad1;
     $('sAd2').value = s.ad2;
-    $('sMovzu').value = s.movzu;
+    fillTopicSelect(s.movzu, topics);
     $('sVaxt').value = s.vaxt;
     $('sPass').value = s.pass;
     $('sShuffle').checked = !!s.qarisdir;
@@ -1348,7 +1430,11 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
 
     $('sForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      if (S.saving) return;
+      S.saving = true;
+      $('sSave').disabled = true;
       $('sErr').textContent = '';
+      setSettingsStatus('Parametrlər yaddaşa işlənir…', true);
       api('saveSettings', S.adminPin, {
         ad1: $('sAd1').value, ad2: $('sAd2').value, movzu: $('sMovzu').value,
         vaxt: Number($('sVaxt').value), pass: Number($('sPass').value),
@@ -1356,8 +1442,23 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
       }).then(function (saved) {
         S.dirty = true;
         fillSettingsForm(saved);
-        toast('Parametrlər saxlanıldı.', 'ok');
-      }).catch(function (err) { $('sErr').textContent = err.message; });
+        /* Sheets formulalarının Questions tabını yeniləməsi üçün 1 san gözlə, sonra bazanı tətbiqə gətir */
+        return new Promise(function (resolve) { setTimeout(resolve, SYNC_DELAY_MS); }).then(function () {
+          setSettingsStatus('Sual bazası cədvəldən yenilənir…', true);
+          return Promise.all([loadGame(), loadAdminData()]);
+        });
+      }).then(function () {
+        S.dirty = false;
+        S.pausedByModal = false;
+        setSettingsStatus('');
+        toast('Parametrlər saxlanıldı. Sual bazası yeniləndi (' + S.questions.length + ' sual).', 'ok');
+      }).catch(function (err) {
+        setSettingsStatus('');
+        $('sErr').textContent = err.message;
+      }).then(function () {
+        S.saving = false;
+        $('sSave').disabled = false;
+      });
     });
 
     // Qısayollar: S və ya Space = başla/pauza, N / → = Next, P / ↑ / ↓ = Pass, H = paneli gizlət, M = səs, A = admin ekranı
@@ -1391,7 +1492,52 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
     let last = null, seen = 0;
     const urls = { aImg: '', aNextImg: '' };
 
-    function send(c) { if (chan) chan.postMessage({ t: 'cmd', c: c }); }
+    function send(c, extra) { if (chan) chan.postMessage(Object.assign({ t: 'cmd', c: c }, extra || {})); }
+
+    /* --- Saniyə düzəlişi: 1) oyunçu  2) +/− və saniyə  3) Saxla --- */
+    let adjP = null, adjSign = 1, curStatus = 'loading';
+    function adjSec() { const n = Number($('adjSec').value); return Number.isInteger(n) && n >= 1 && n <= 60 ? n : 0; }
+    function adjRefresh() {
+      $('adjP0').setAttribute('aria-checked', adjP === 0 ? 'true' : 'false');
+      $('adjP1').setAttribute('aria-checked', adjP === 1 ? 'true' : 'false');
+      $('adjPlus').setAttribute('aria-checked', adjSign > 0 ? 'true' : 'false');
+      $('adjMinus').setAttribute('aria-checked', adjSign < 0 ? 'true' : 'false');
+      const okStatus = ADJ_STATUSES.indexOf(curStatus) !== -1;
+      $('adjSave').disabled = !(chan && adjP !== null && adjSec() > 0 && okStatus);
+      if ($('adjMsg').dataset.keep === '1') return;
+      $('adjMsg').textContent = !okStatus ? 'Düzəliş yalnız oyun gedərkən və ya pauzada mümkündür.'
+        : adjP === null ? 'Oyunçunu seçin.' : adjSec() === 0 ? 'Saniyə 1–60 arasında olmalıdır.' : 'Saxla düyməsinə basın.';
+    }
+    function adjMsg(text, keep) { $('adjMsg').textContent = text; $('adjMsg').dataset.keep = keep ? '1' : ''; }
+    [0, 1].forEach(function (p) {
+      $('adjP' + p).addEventListener('click', function () { adjP = p; adjMsg('', false); adjRefresh(); this.blur(); });
+    });
+    $('adjPlus').addEventListener('click', function () { adjSign = 1; adjMsg('', false); adjRefresh(); this.blur(); });
+    $('adjMinus').addEventListener('click', function () { adjSign = -1; adjMsg('', false); adjRefresh(); this.blur(); });
+    $('adjChips').addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      $('adjSec').value = b.dataset.v; adjMsg('', false); adjRefresh(); b.blur();
+    });
+    $('adjSec').addEventListener('input', function () { adjMsg('', false); adjRefresh(); });
+    $('adjSave').addEventListener('click', function () {
+      if (adjP === null || !adjSec()) return;
+      send('adjust', { p: adjP, d: adjSign * adjSec() });
+      adjMsg('Göndərildi…', true);
+      $('adjSave').disabled = true;
+      this.blur();
+    });
+    function onAdjusted(m) {
+      const nm = last && last.names ? last.names[m.p] : 'Oyunçu';
+      if (!m.ok) {
+        adjMsg(m.reason === 'status' ? 'Düzəliş yalnız oyun gedərkən və ya pauzada mümkündür.' : 'Düzəliş qəbul olunmadı.', true);
+      } else {
+        const diff = Math.round((m.after - m.before) / 100) / 10;
+        adjMsg(diff === 0 ? nm + ': dəyişiklik olmadı (vaxt artıq maksimumdadır).'
+          : nm + ': ' + (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + ' san tətbiq olundu (' + fmt(m.before) + ' → ' + fmt(m.after) + ')', true);
+        adjP = null; /* təsadüfi təkrar basmanın qarşısını almaq üçün seçim sıfırlanır */
+      }
+      adjRefresh();
+    }
     function fmt(ms) { return (Math.ceil(Math.max(0, ms) / 100) / 10).toFixed(1); }
 
     function setImg(id, info) {
@@ -1402,6 +1548,10 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
 
     function render(m) {
       const st = m.status;
+      curStatus = st;
+      $('adjP0').textContent = m.names[0];
+      $('adjP1').textContent = m.names[1];
+      adjRefresh();
       $('aStatus').textContent = STATUS[st] || st;
       $('aPos').textContent = m.len ? ('Sual ' + (m.pos + 1) + ' / ' + m.len) : 'Sual —';
       const onScreen = st === 'running' || (st === 'paused' && m.prev === 'running');
@@ -1431,6 +1581,7 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
 
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (e.target && e.target.closest && e.target.closest('#aAdjust')) return; /* düzəliş formunda yazarkən qısayollar işləməsin */
       const k = e.key.toLowerCase();
       if (k === 'n' || e.key === 'ArrowRight') { e.preventDefault(); send('next'); }
       else if (k === 'p' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); send('pass'); }
@@ -1447,6 +1598,8 @@ body.admin-view #adminApp { display: grid; min-height: 100%; max-width: 1000px; 
         last = m; seen = Date.now();
         $('aConn').hidden = true;
         render(m);
+      } else if (m && m.t === 'adjusted') {
+        onAdjusted(m);
       }
     };
     chan.postMessage({ t: 'hello' });
